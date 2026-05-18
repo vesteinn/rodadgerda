@@ -46,6 +46,7 @@ const state = {
   problemNo: 1,
   problemMistakes: 0,
   problemHintUsed: false,
+  strict: true,     // brackets-first PEMDAS vs. leftmost-at-precedence
 };
 
 let currentTree = null;
@@ -84,6 +85,7 @@ function saveState() {
     wrong: state.wrong,
     wrongTaps: state.wrongTaps,
     problemNo: state.problemNo,
+    strict: state.strict,
   });
   setCookie(COOKIE_NAME, data);
   lsSet(COOKIE_NAME, data);          // mirror to localStorage so file:// still works
@@ -351,27 +353,38 @@ function collectReadyOps(node, out = []) {
   return out;
 }
 
-function findNextOp(tree) {
+/* Returns the candidate ready ops by priority:
+   - strict mode: deepest bracket > highest precedence > leftmost
+   - lenient   : highest precedence > leftmost (brackets only matter via tree) */
+function candidates(tree) {
+  annotateBracketDepth(tree, null, null, 0);
   const ready = collectReadyOps(tree);
-  if (!ready.length) return null;
-  const topPrec = Math.max(...ready.map(o => o.prec));
-  return ready.find(o => o.prec === topPrec);
+  if (!ready.length) return [];
+
+  let pool = ready;
+  if (state.strict) {
+    const maxDepth = Math.max(...pool.map(o => o.node._bd));
+    pool = pool.filter(o => o.node._bd === maxDepth);
+  }
+  const topPrec = Math.max(...pool.map(o => o.prec));
+  return pool.filter(o => o.prec === topPrec);
 }
 
-/* Accept any ready op at the highest precedence — independent
-   sub-expressions at the same level can be done in either order. */
+function findNextOp(tree) {
+  const c = candidates(tree);
+  return c.length ? c[0] : null;          // leftmost (collectReadyOps walks in-order)
+}
+
 function isCorrectChoice(tree, opId) {
-  const ready = collectReadyOps(tree);
-  if (!ready.length) return false;
-  const topPrec = Math.max(...ready.map(o => o.prec));
-  return ready.some(o => o.id === opId && o.prec === topPrec);
+  return candidates(tree).some(o => o.id === opId);
 }
 
 // ---------- Rendering ----------
 function needsParens(child, parent, side) {
   if (child.type === 'num') return false;
+  if (parent.type === 'pow') return true;             // pow's non-num base always gets brackets
   if (child.type === 'pow') return false;             // power binds tightest
-  if (child.type === 'binop') {
+  if (child.type === 'binop' && parent.type === 'binop') {
     const cp = precedence(child.op);
     const pp = precedence(parent.op);
     if (cp < pp) return true;                          // lower prec child needs parens
@@ -379,6 +392,20 @@ function needsParens(child, parent, side) {
     return false;
   }
   return false;
+}
+
+/* Mark each node with how deep in brackets it ends up *as rendered*.
+   Strict PEMDAS treats brackets as priority: a ready op deeper inside
+   brackets must run before any ready op at a shallower depth, even at
+   the same precedence. */
+function annotateBracketDepth(node, parent, side, depth) {
+  const d = parent && needsParens(node, parent, side) ? depth + 1 : depth;
+  node._bd = d;
+  if (node.type === 'pow') annotateBracketDepth(node.base, node, 'base', d);
+  else if (node.type === 'binop') {
+    annotateBracketDepth(node.left,  node, 'left',  d);
+    annotateBracketDepth(node.right, node, 'right', d);
+  }
 }
 
 function opSymbol(op) {
@@ -662,6 +689,7 @@ function updateModalStats() {
 function openModal() {
   buildLevelOptions();
   updateModalStats();
+  document.getElementById('strictToggle').checked = !!state.strict;
   document.getElementById('levelModal').hidden = false;
 }
 function closeModal() {
@@ -680,6 +708,7 @@ function resetAll() {
   state.problemNo = 1;
   state.problemMistakes = 0;
   state.problemHintUsed = false;
+  state.strict = true;
   saveState();
   closeModal();
   newProblem();
@@ -689,14 +718,19 @@ function resetAll() {
 function init() {
   loadState();
 
-  document.getElementById('expression').addEventListener('click',  onOpClick);
-  document.getElementById('hintBtn').addEventListener('click',     showHint);
-  document.getElementById('skipBtn').addEventListener('click',     skipProblem);
-  document.getElementById('nextBtn').addEventListener('click',     newProblem);
-  document.getElementById('levelBtn').addEventListener('click',    openModal);
-  document.getElementById('closeModal').addEventListener('click',  closeModal);
+  document.getElementById('expression').addEventListener('click',   onOpClick);
+  document.getElementById('hintBtn').addEventListener('click',      showHint);
+  document.getElementById('skipBtn').addEventListener('click',      skipProblem);
+  document.getElementById('nextBtn').addEventListener('click',      newProblem);
+  document.getElementById('levelBtn').addEventListener('click',     openModal);
+  document.getElementById('settingsBtn').addEventListener('click',  openModal);
+  document.getElementById('closeModal').addEventListener('click',   closeModal);
   document.getElementById('modalBackdrop').addEventListener('click', closeModal);
-  document.getElementById('resetBtn').addEventListener('click',    resetAll);
+  document.getElementById('resetBtn').addEventListener('click',     resetAll);
+  document.getElementById('strictToggle').addEventListener('change', e => {
+    state.strict = e.target.checked;
+    saveState();
+  });
 
   document.addEventListener('keydown', e => {
     const modalOpen = !document.getElementById('levelModal').hidden;

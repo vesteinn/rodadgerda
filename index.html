@@ -17,7 +17,13 @@
 
   <div class="paper">
     <header class="masthead">
-      <div class="form-no">№ N-1 / FORM · ORDER · OPS</div>
+      <div class="form-top">
+        <div class="form-no">№ N-1 / FORM · ORDER · OPS</div>
+        <button class="settings-btn" id="settingsBtn" aria-label="Open settings">
+          <span class="gear" aria-hidden="true">⚙</span>
+          <span class="settings-label">settings</span>
+        </button>
+      </div>
       <div class="title-row">
         <h1 class="title">Order <span class="cross">×</span> Operations</h1>
         <div class="page-no">prob. № <span id="problemNo">1</span></div>
@@ -111,9 +117,23 @@
     <div class="modal-backdrop" id="modalBackdrop"></div>
     <div class="modal-inner" role="dialog" aria-labelledby="modalTitle">
       <button class="modal-x" id="closeModal" aria-label="Close">×</button>
-      <h3 id="modalTitle">Pick your level</h3>
-      <p class="modal-sub">harder levels add powers, more ops, and nested brackets</p>
+      <h3 id="modalTitle">Settings</h3>
+      <p class="modal-sub">pick a level and tune the rules</p>
+
+      <div class="modal-divider"><span>level</span></div>
       <div class="level-options" id="levelOptions"></div>
+
+      <div class="modal-divider"><span>rules</span></div>
+      <label class="toggle-row" for="strictToggle">
+        <div class="toggle-text">
+          <div class="toggle-name">Strict brackets first</div>
+          <div class="toggle-desc">always evaluate inside brackets before any operation outside them — even at the same precedence</div>
+        </div>
+        <span class="toggle">
+          <input type="checkbox" id="strictToggle">
+          <span class="toggle-knob"></span>
+        </span>
+      </label>
 
       <div class="modal-divider"><span>your record</span></div>
       <div class="modal-stats">

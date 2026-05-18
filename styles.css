@@ -120,13 +120,49 @@ body {
   position: relative;
 }
 
+.form-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .form-no {
   font-family: var(--mono);
   font-size: 10px;
   letter-spacing: 0.25em;
   text-transform: uppercase;
   color: var(--ink-soft);
-  margin-bottom: 8px;
+}
+
+.settings-btn {
+  background: transparent;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 500;
+  padding: 4px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background 0.15s, color 0.15s, transform 0.15s;
+}
+.settings-btn:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.settings-btn:hover .gear { transform: rotate(45deg); }
+.settings-btn:active { transform: translateY(1px); }
+.settings-btn .gear {
+  display: inline-block;
+  font-size: 13px;
+  line-height: 1;
+  transition: transform 0.4s var(--ease-spring);
 }
 
 .title-row {
@@ -934,6 +970,82 @@ body {
 }
 .modal-divider::before { left: 8px; }
 .modal-divider::after { right: 8px; }
+
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1.5px solid var(--ink);
+  background: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  margin-bottom: 4px;
+  transition: background 0.15s;
+}
+.toggle-row:hover { background: rgba(255, 255, 255, 0.55); }
+
+.toggle-text { flex: 1; min-width: 0; }
+
+.toggle-name {
+  font-family: var(--serif);
+  font-variation-settings: "opsz" 24, "SOFT" 30;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.toggle-desc {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ink-soft);
+  line-height: 1.5;
+  margin-top: 3px;
+}
+
+.toggle {
+  position: relative;
+  display: inline-flex;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.toggle input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.toggle-knob {
+  position: absolute;
+  inset: 0;
+  background: var(--paper-deep);
+  border: 1.5px solid var(--ink);
+  transition: background 0.2s;
+}
+.toggle-knob::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  width: 17px;
+  height: 17px;
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  transition: transform 0.25s var(--ease-spring), background 0.2s;
+}
+.toggle input:checked ~ .toggle-knob { background: var(--red); }
+.toggle input:checked ~ .toggle-knob::after {
+  transform: translateX(21px);
+  background: var(--paper);
+}
+.toggle input:focus-visible ~ .toggle-knob {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
 
 .modal-stats {
   border: 1px dashed var(--ink-soft);
