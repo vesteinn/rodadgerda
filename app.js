@@ -46,7 +46,7 @@ const state = {
   problemNo: 1,
   problemMistakes: 0,
   problemHintUsed: false,
-  strict: true,     // brackets-first PEMDAS vs. leftmost-at-precedence
+  strict: false,    // true: must tap the leftmost ready op; false: any ready op accepted
 };
 
 let currentTree = null;
@@ -353,26 +353,19 @@ function collectReadyOps(node, out = []) {
   return out;
 }
 
-/* Returns the candidate ready ops by priority:
-   - strict mode: deepest bracket > highest precedence > leftmost
-   - lenient   : highest precedence > leftmost (brackets only matter via tree) */
+/* Two modes — both produce the correct final answer:
+   - strict (toggle ON) : only the leftmost ready op is accepted
+   - free  (toggle OFF) : any ready op is accepted (independent sub-trees can
+                          be evaluated in any order) */
 function candidates(tree) {
-  annotateBracketDepth(tree, null, null, 0);
   const ready = collectReadyOps(tree);
   if (!ready.length) return [];
-
-  let pool = ready;
-  if (state.strict) {
-    const maxDepth = Math.max(...pool.map(o => o.node._bd));
-    pool = pool.filter(o => o.node._bd === maxDepth);
-  }
-  const topPrec = Math.max(...pool.map(o => o.prec));
-  return pool.filter(o => o.prec === topPrec);
+  return state.strict ? [ready[0]] : ready;
 }
 
 function findNextOp(tree) {
   const c = candidates(tree);
-  return c.length ? c[0] : null;          // leftmost (collectReadyOps walks in-order)
+  return c.length ? c[0] : null;        // leftmost (collectReadyOps walks in-order)
 }
 
 function isCorrectChoice(tree, opId) {
@@ -392,20 +385,6 @@ function needsParens(child, parent, side) {
     return false;
   }
   return false;
-}
-
-/* Mark each node with how deep in brackets it ends up *as rendered*.
-   Strict PEMDAS treats brackets as priority: a ready op deeper inside
-   brackets must run before any ready op at a shallower depth, even at
-   the same precedence. */
-function annotateBracketDepth(node, parent, side, depth) {
-  const d = parent && needsParens(node, parent, side) ? depth + 1 : depth;
-  node._bd = d;
-  if (node.type === 'pow') annotateBracketDepth(node.base, node, 'base', d);
-  else if (node.type === 'binop') {
-    annotateBracketDepth(node.left,  node, 'left',  d);
-    annotateBracketDepth(node.right, node, 'right', d);
-  }
 }
 
 function opSymbol(op) {
@@ -708,7 +687,7 @@ function resetAll() {
   state.problemNo = 1;
   state.problemMistakes = 0;
   state.problemHintUsed = false;
-  state.strict = true;
+  state.strict = false;
   saveState();
   closeModal();
   newProblem();
