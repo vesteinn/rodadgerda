@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#ede5d2">
+  <title>Order × Operations — a math workbook</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@0,9..144,300..900,0..100,0..1;1,9..144,300..900,0..100,0..1&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="margin-line" aria-hidden="true"></div>
+  <div class="top-rule" aria-hidden="true"></div>
+
+  <div class="paper">
+    <header class="masthead">
+      <div class="form-no">№ N-1 / FORM · ORDER · OPS</div>
+      <div class="title-row">
+        <h1 class="title">Order <span class="cross">×</span> Operations</h1>
+        <div class="page-no">prob. № <span id="problemNo">1</span></div>
+      </div>
+      <p class="kicker">a workbook for getting good at the rules</p>
+
+      <div class="rules" aria-label="Order of operations reminder">
+        <span class="rule"><b>(&nbsp;)</b> brackets</span>
+        <span class="sep">▸</span>
+        <span class="rule"><b>x²</b> powers</span>
+        <span class="sep">▸</span>
+        <span class="rule"><b>× ÷</b> times, divide</span>
+        <span class="sep">▸</span>
+        <span class="rule"><b>+ −</b> plus, minus</span>
+      </div>
+
+      <div class="badges">
+        <button class="badge level-badge" id="levelBtn" aria-label="Change level">
+          <span class="badge-label">Level</span>
+          <span class="badge-value" id="levelDisplay">II</span>
+        </button>
+        <div class="badge streak-badge" title="Correct problems in a row">
+          <span class="badge-label">Streak</span>
+          <span class="badge-value" id="streakDisplay">0</span>
+        </div>
+        <div class="badge best-badge" title="Best streak ever">
+          <span class="badge-label">Best</span>
+          <span class="badge-value" id="bestDisplay">0</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="worksheet">
+      <div class="prompt">
+        <h2 class="question" id="question">Which step runs first?</h2>
+      </div>
+
+      <div class="expression-stage" id="expressionStage">
+        <div class="expression" id="expression" aria-live="polite"></div>
+      </div>
+
+      <div class="hint-line" id="hintLine">
+        <span class="arrow">↑</span> tap the operation that runs first
+      </div>
+
+      <section class="scratch" id="scratch" aria-label="Working out">
+        <header class="scratch-header">working out</header>
+        <ol class="scratch-steps" id="scratchSteps"></ol>
+        <div class="scratch-empty" id="scratchEmpty">your steps appear here as you solve</div>
+      </section>
+
+      <div class="celebrate" id="celebrate" hidden>
+        <div class="stamp" id="stamp">SOLVED</div>
+        <div class="final-result-row">
+          <span class="final-label">answer</span>
+          <span class="final-eq">=</span>
+          <span class="final-result" id="finalResult">0</span>
+        </div>
+        <button class="primary-btn" id="nextBtn">New problem →</button>
+      </div>
+    </main>
+
+    <div class="bottom-spacer" aria-hidden="true"></div>
+  </div>
+
+  <footer class="footer-controls">
+    <div class="footer-inner">
+      <button class="ghost-btn" id="hintBtn" aria-label="Highlight the next correct operation">
+        <span class="icon">?</span>
+        <span>Hint</span>
+      </button>
+      <button class="ghost-btn" id="skipBtn" aria-label="Skip this problem">
+        <span class="icon">↷</span>
+        <span>Skip</span>
+      </button>
+      <div class="scorecard" aria-label="Your score">
+        <span class="score-correct" title="Solved cleanly">
+          <span class="tick">✓</span>
+          <span id="correctCount">0</span>
+        </span>
+        <span class="score-sep">·</span>
+        <span class="score-wrong" title="Problems with mistakes">
+          <span class="ex">✗</span>
+          <span id="wrongCount">0</span>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal" id="levelModal" hidden>
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-inner" role="dialog" aria-labelledby="modalTitle">
+      <button class="modal-x" id="closeModal" aria-label="Close">×</button>
+      <h3 id="modalTitle">Pick your level</h3>
+      <p class="modal-sub">harder levels add powers, more ops, and nested brackets</p>
+      <div class="level-options" id="levelOptions"></div>
+
+      <div class="modal-divider"><span>your record</span></div>
+      <div class="modal-stats">
+        <div class="stat-row">
+          <span class="stat-label">Solved cleanly</span>
+          <span class="stat-value" id="modalCorrect">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">With mistakes</span>
+          <span class="stat-value" id="modalWrong">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Total problems</span>
+          <span class="stat-value" id="modalTotal">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Accuracy</span>
+          <span class="stat-value" id="modalAccuracy">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Best streak</span>
+          <span class="stat-value" id="modalBest">0</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Wrong taps</span>
+          <span class="stat-value" id="modalWrongTaps">0</span>
+        </div>
+      </div>
+
+      <button class="ghost-btn modal-reset" id="resetBtn">Clear saved progress</button>
+      <p class="modal-foot">progress is kept in a cookie on this device</p>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
