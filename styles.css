@@ -1150,6 +1150,64 @@ body {
   .rules .sep { display: none; }
 }
 
+/* iPhone 13 mini / SE / narrow phones (≤ 380px) */
+@media (max-width: 380px) {
+  .paper {
+    padding: 28px 14px 16px max(36px, calc(env(safe-area-inset-left) + 14px));
+  }
+  .form-no {
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .form-top { gap: 6px; }
+  .settings-btn {
+    flex-shrink: 0;
+    padding: 4px 7px;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    gap: 4px;
+  }
+  .settings-btn .gear { font-size: 12px; }
+  .title {
+    font-size: clamp(30px, 8.5vw, 42px);
+  }
+  .page-no { font-size: 10px; }
+  .badges { gap: 5px; }
+  .badge { padding: 5px 9px; }
+  .badge-label { font-size: 8px; }
+  .badge-value { font-size: 16px; }
+  .expression {
+    font-size: clamp(26px, 8.4vw, 36px);
+    gap: 0 1px;
+  }
+  .expression .op-btn {
+    min-width: 36px;
+    min-height: 44px;
+    padding: 2px 4px;
+  }
+  .footer-inner {
+    padding: 9px 12px;
+    gap: 5px;
+  }
+  .ghost-btn {
+    padding: 9px 8px;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    gap: 4px;
+  }
+  .ghost-btn .icon { font-size: 12px; }
+  .scorecard {
+    padding: 7px 8px;
+    font-size: 11.5px;
+    gap: 4px;
+  }
+  .scorecard .tick, .scorecard .ex { font-size: 12px; }
+}
+
 /* ---- reduce motion ---- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
